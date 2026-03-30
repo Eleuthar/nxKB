@@ -11,10 +11,13 @@
 ; ~~~~~~~~~~~~~~~~~ niz atom
 PgUp::Home
 PgDn::End
+
+#PgUp::PgUp
+#PgDn::PgDn
+
 LCtrl::CapsLock
 CapsLock::LCtrl
-!Home::PgUp
-!End::PgDn
+
 +Del::+Insert
 #\::Send "{PrintScreen}"
 
