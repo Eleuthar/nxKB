@@ -7,6 +7,27 @@
 !B::Send "{Media_Prev}"
 !N::Send "{Media_Next}"
 
+#Requires AutoHotkey v2.0
+
+F6::ChangeBrightness(-10)  ; Scade luminozitatea cu 10%
+F7::ChangeBrightness(10)   ; Crește luminozitatea cu 10%
+
+ChangeBrightness(delta) {
+    try {
+        for property in ComObjGet("winmgmts:\\.\root\WMI").ExecQuery("SELECT * FROM WmiMonitorBrightness") {
+            current := property.CurrentBrightness
+            break
+        }
+        newBright := Max(0, Min(current + delta, 100))
+        for property in ComObjGet("winmgmts:\\.\root\WMI").ExecQuery("SELECT * FROM WmiMonitorBrightnessMethods") {
+            property.WmiSetBrightness(1, newBright)
+            break
+        }
+    } catch {
+        MsgBox("Controlul WMI al luminozității nu este susținut pe acest ecran (de exemplu, la majoritatea monitoarelor externe).", "Eroare", "Icon!")
+    }
+}
+
 
 ; ~~~~~~~~~~~~~~~~~ niz atom
 PgUp::Home
