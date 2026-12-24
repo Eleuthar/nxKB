@@ -54,12 +54,12 @@ CapsLock::LCtrl
 
 
 ; ~~~~~~~~~~~~~~ brightness
-#,:: {
+#\:: {
   AdjustScreenBrightness(-5)
   Return
 }
 
-#.:: {
+#|:: {
   AdjustScreenBrightness(5)
   Return
 }
