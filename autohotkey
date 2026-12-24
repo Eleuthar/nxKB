@@ -9,24 +9,29 @@
 
 #Requires AutoHotkey v2.0
 
-F6::ChangeBrightness(-10)  ; Scade luminozitatea cu 10%
-F7::ChangeBrightness(10)   ; Crește luminozitatea cu 10%
+; NIZ
 
-ChangeBrightness(delta) {
-    try {
-        for property in ComObjGet("winmgmts:\\.\root\WMI").ExecQuery("SELECT * FROM WmiMonitorBrightness") {
-            current := property.CurrentBrightness
-            break
-        }
-        newBright := Max(0, Min(current + delta, 100))
-        for property in ComObjGet("winmgmts:\\.\root\WMI").ExecQuery("SELECT * FROM WmiMonitorBrightnessMethods") {
-            property.WmiSetBrightness(1, newBright)
-            break
-        }
-    } catch {
-        MsgBox("Controlul WMI al luminozității nu este susținut pe acest ecran (de exemplu, la majoritatea monitoarelor externe).", "Eroare", "Icon!")
-    }
-}
+!X::Send "{Volume_Up 1}"
+!Z::Send "{Volume_Down 1}"
+#X::Send "{Volume_Up 1}"
+#Z::Send "{Volume_Down 1}"
+!V::Send "{Media_Play_Pause}"
+!B::Send "{Media_Prev}"
+!N::Send "{Media_Next}"
+!\::#+s
+
+PgUp::Home
+PgDn::End
+
+#PgUp::PgUp
+#PgDn::PgDn
+!PgUp::PgUp
+!PgDn::PgDn
+
+LCtrl::CapsLock
+CapsLock::LCtrl
+
++Del::+Insert
 
 
 ; ~~~~~~~~~~~~~~~~~ niz atom
@@ -45,3 +50,40 @@ CapsLock::LCtrl
 ; ~~~~~~~~~~~~~~~~ Leopold
 ;Insert::Del
 ;Del::Insert
+
+
+
+; ~~~~~~~~~~~~~~ brightness
+#,:: {
+  AdjustScreenBrightness(-5)
+  Return
+}
+
+#.:: {
+  AdjustScreenBrightness(5)
+  Return
+}
+
+AdjustScreenBrightness(step) {
+    service := "winmgmts:{impersonationLevel=impersonate}!\\.\root\WMI"
+    monitors := ComObjGet(service).ExecQuery("SELECT * FROM WmiMonitorBrightness WHERE Active=TRUE")
+    monMethods := ComObjGet(service).ExecQuery("SELECT * FROM wmiMonitorBrightNessMethods WHERE Active=TRUE")
+    minBrightness := 5  ; level below this is identical to this
+
+    for i in monitors {
+        curt := i.CurrentBrightness
+        break
+    }
+    if (curt < minBrightness)  ; parenthesis is necessary here
+        curt := minBrightness
+    toSet := curt + step
+    if (toSet > 100)
+        return
+    if (toSet < minBrightness)
+        toSet := minBrightness
+
+    for i in monMethods {
+        i.WmiSetBrightness(1, toSet)
+        break
+    }
+}
